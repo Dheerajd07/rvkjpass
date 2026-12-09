@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RVK Jaipur Network Password Database</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      padding: 2.5rem 1.25rem;
+      color: #1f2937;
+      background: linear-gradient(135deg, #fdfcf9 0%, #f4f7f9 50%, #f8fafc 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Minimal Four-Element Background Layer */
+    .bg-elements {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-element {
+      position: absolute;
+      user-select: none;
+    }
+    .el-sun {
+      top: 18px;
+      left: 20px;
+      width: 220px;
+      color: #b45309;
+      opacity: 0.14;
+    }
+    .el-shankh {
+      top: 18px;
+      right: 24px;
+      width: 210px;
+      color: #9a3412;
+      opacity: 0.13;
+    }
+    .el-air {
+      bottom: 22px;
+      left: 20px;
+      width: 240px;
+      color: #475569;
+      opacity: 0.14;
+    }
+    .el-water {
+      bottom: 18px;
+      right: 24px;
+      width: 200px;
+      color: #0284c7;
+      opacity: 0.14;
+    }
+
+    /* Main Glassmorphic Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    h2 {
+      margin: 0 0 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #111827;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.5rem 0.95rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.9; }
+
+    .btn-csv { background: #16a34a; color: #fff; }
+    .btn-sql { background: #2563eb; color: #fff; }
+    .btn-add { background: #1f2937; color: #fff; }
+    .btn-edit { background: #d97706; color: #fff; padding: 0.35rem 0.65rem; }
+    .btn-save { background: #16a34a; color: #fff; padding: 0.35rem 0.65rem; }
+    .btn-cancel { background: #6b7280; color: #fff; padding: 0.35rem 0.65rem; }
+    .btn-delete { background: #dc2626; color: #fff; padding: 0.35rem 0.65rem; }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 1.4rem;
+    }
+    input {
+      padding: 0.52rem 0.65rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 0.88rem;
+    }
+    input:focus {
+      outline: 2px solid #93c5fd;
+      border-color: #3b82f6;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 0.6rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: rgba(243, 244, 246, 0.9);
+      font-weight: 600;
+      color: #374151;
+    }
+    tr:hover td { background: rgba(249, 250, 251, 0.85); }
+    .actions { display: flex; gap: 0.4rem; white-space: nowrap; }
+    td input { padding: 0.35rem; font-size: 0.85rem; }
+
+    @media (max-width: 820px) {
+      form { grid-template-columns: repeat(2, 1fr); }
+      .el-sun, .el-shankh, .el-air, .el-water { width: 140px; opacity: 0.1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Four Minimal Background Elements -->
+  <div class="bg-elements" aria-hidden="true">
+    <!-- 1. SUN (Top-Left) -->
+    <svg class="bg-element el-sun" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <circle cx="100" cy="100" r="34" />
+      <circle cx="100" cy="100" r="23" stroke-dasharray="3 5" opacity="0.65" />
+      <line x1="100" y1="20" x2="100" y2="50" />
+      <line x1="100" y1="150" x2="100" y2="180" />
+      <line x1="20" y1="100" x2="50" y2="100" />
+      <line x1="150" y1="100" x2="180" y2="100" />
+      <line x1="43" y1="43" x2="64" y2="64" />
+      <line x1="136" y1="136" x2="157" y2="157" />
+      <line x1="157" y1="43" x2="136" y2="64" />
+      <line x1="64" y1="136" x2="43" y2="157" />
+      <line x1="69" y1="27" x2="76" y2="43" opacity="0.6" />
+      <line x1="131" y1="27" x2="124" y2="43" opacity="0.6" />
+      <line x1="173" y1="69" x2="157" y2="76" opacity="0.6" />
+      <line x1="173" y1="131" x2="157" y2="124" opacity="0.6" />
+      <line x1="131" y1="173" x2="124" y2="157" opacity="0.6" />
+      <line x1="69" y1="173" x2="76" y2="157" opacity="0.6" />
+      <line x1="27" y1="131" x2="43" y2="124" opacity="0.6" />
+      <line x1="27" y1="69" x2="43" y2="76" opacity="0.6" />
+    </svg>
+
+    <!-- 2. SHANKH (Top-Right) -->
+    <svg class="bg-element el-shankh" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M100 20 C112 27, 122 39, 126 54 C145 64, 155 89, 149 116 C142 142, 120 163, 100 180 C83 167, 65 147, 57 123 C49 97, 57 68, 76 54 C80 39, 88 27, 100 20 Z" />
+      <path d="M100 180 C96 155, 98 124, 114 104 C128 86, 142 84, 149 94" />
+      <path d="M84 39 C94 44, 106 44, 116 39" />
+      <path d="M76 54 C89 61, 111 61, 126 54" />
+      <path d="M63 79 C84 89, 118 89, 144 74" />
+      <path d="M57 107 C76 117, 100 117, 116 106" />
+      <path d="M102 133 C106 126, 114 123, 120 127 C124 130, 122 138, 116 141" opacity="0.7" />
+    </svg>
+
+    <!-- 3. AIR (Bottom-Left) -->
+    <svg class="bg-element el-air" viewBox="0 0 220 160" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 56 H132 C148 56, 158 46, 158 34 C158 22, 148 14, 138 14 C128 14, 122 22, 124 30" />
+      <path d="M36 86 H174 C192 86, 202 74, 202 60 C202 46, 190 36, 178 38 C168 40, 162 48, 165 56" />
+      <path d="M26 114 H140 C156 114, 166 124, 166 136 C166 146, 156 152, 146 150 C138 148, 134 140, 138 134" />
+      <line x1="14" y1="86" x2="26" y2="86" opacity="0.6" />
+      <line x1="48" y1="132" x2="96" y2="132" opacity="0.5" />
+    </svg>
+
+    <!-- 4. WATER DROP (Bottom-Right) -->
+    <svg class="bg-element el-water" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M100 24 C100 24, 146 86, 146 120 C146 145.4, 125.4 166, 100 166 C74.6 166, 54 145.4, 54 120 C54 86, 100 24, 100 24 Z" />
+      <path d="M74 122 C74 136, 84 146, 96 148" opacity="0.65" />
+      <ellipse cx="100" cy="176" rx="42" ry="7.5" opacity="0.55" />
+      <ellipse cx="100" cy="179" rx="66" ry="11.5" opacity="0.3" />
+    </svg>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <h2>RVK Jaipur — Network &amp; Admin Credentials Database</h2>
+
+    <form id="entryForm">
+      <input id="device_or_location" placeholder="Device / Location *" required />
+      <input id="network_name" placeholder="Network Name (SSID)" />
+      <input id="network_password" placeholder="Network Password" />
+      <input id="admin_url" placeholder="Admin IP / URL" />
+      <input id="admin_username" placeholder="Admin Username" />
+      <input id="admin_password" placeholder="Admin Password" />
+      <input id="notes" placeholder="Notes" />
+      <button type="submit" class="btn-add">+ Add Record</button>
+    </form>
+
+    <div class="controls">
+      <button class="btn-csv" onclick="exportCSV()">Export to CSV</button>
+      <button class="btn-sql" onclick="exportSQL()">Export to SQL</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Device / Location</th>
+            <th>Network Name</th>
+            <th>Network Password</th>
+            <th>Admin IP / URL</th>
+            <th>Admin Username</th>
+            <th>Admin Password</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "rvk_jaipur_credentials_v1";
+
+    const defaultRecords = [
+      { id: 1, device_or_location: "PowerBeam", network_name: "", network_password: "", admin_url: "", admin_username: "admin", admin_password: "Admin@12345", notes: "PowerBeam Admin Password" },
+      { id: 2, device_or_location: "RVK Jaipur Mini Hall", network_name: "Mini_Hall", network_password: "RVK#MiniHall$951", admin_url: "", admin_username: "", admin_password: "", notes: "" },
+      { id: 3, device_or_location: "Default Router IP", network_name: "", network_password: "", admin_url: "192.168.1.1", admin_username: "", admin_password: "Airtel@123", notes: "Default IP admin access" },
+      { id: 4, device_or_location: "Conference Hall Wifi", network_name: "Conference_Hall", network_password: "Conference#Hall$7110", admin_url: "", admin_username: "", admin_password: "", notes: "Temporary password: Internet#CH123" },
+      { id: 5, device_or_location: "TP-Link Outdoor", network_name: "", network_password: "", admin_url: "", admin_username: "", admin_password: "Admin@6587", notes: "TP LINK OUTDOOR admin password" },
+      { id: 6, device_or_location: "RVK Airtel Fiber", network_name: "Airtel RVK_Jaipur", network_password: "RVK#Floor$9807", admin_url: "", admin_username: "", admin_password: "", notes: "" },
+      { id: 7, device_or_location: "RVK Jaipur Outdoor", network_name: "RVK Jaipur IT", network_password: "RVKJ#Outdoor$1225", admin_url: "192.168.0.254", admin_username: "admin", admin_password: "Admin@6587", notes: "Jaipur Outdoor RVK Admin Access" },
+      { id: 8, device_or_location: "Net Extender RVK Jaipur", network_name: "", network_password: "", admin_url: "192.168.10.252", admin_username: "admin", admin_password: "admin", notes: "Net Extender IP Rvk Jaipur" }
+    ];
+
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultRecords;
+    let editingId = null;
+
+    function saveStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = records.map(r => {
+        if (r.id === editingId) {
+          return `
+            <tr>
+              <td>${r.id}</td>
+              <td><input id="edit_device_${r.id}" value="${escapeHTML(r.device_or_location)}" /></td>
+              <td><input id="edit_netname_${r.id}" value="${escapeHTML(r.network_name)}" /></td>
+              <td><input id="edit_netpass_${r.id}" value="${escapeHTML(r.network_password)}" /></td>
+              <td><input id="edit_url_${r.id}" value="${escapeHTML(r.admin_url)}" /></td>
+              <td><input id="edit_user_${r.id}" value="${escapeHTML(r.admin_username)}" /></td>
+              <td><input id="edit_pass_${r.id}" value="${escapeHTML(r.admin_password)}" /></td>
+              <td><input id="edit_notes_${r.id}" value="${escapeHTML(r.notes)}" /></td>
+              <td class="actions">
+                <button class="btn-save" onclick="saveEdit(${r.id})">Save</button>
+                <button class="btn-cancel" onclick="cancelEdit()">Cancel</button>
+              </td>
+            </tr>
+          `;
+        }
+        return `
+          <tr>
+            <td>${r.id}</td>
+            <td>${escapeHTML(r.device_or_location)}</td>
+            <td>${escapeHTML(r.network_name)}</td>
+            <td>${escapeHTML(r.network_password)}</td>
+            <td>${escapeHTML(r.admin_url)}</td>
+            <td>${escapeHTML(r.admin_username)}</td>
+            <td>${escapeHTML(r.admin_password)}</td>
+            <td>${escapeHTML(r.notes)}</td>
+            <td class="actions">
+              <button class="btn-edit" onclick="startEdit(${r.id})">Edit</button>
+              <button class="btn-delete" onclick="deleteRecord(${r.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function startEdit(id) {
+      editingId = id;
+      renderTable();
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      renderTable();
+    }
+
+    function saveEdit(id) {
+      const idx = records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      records[idx] = {
+        id,
+        device_or_location: document.getElementById(`edit_device_${id}`).value.trim(),
+        network_name: document.getElementById(`edit_netname_${id}`).value.trim(),
+        network_password: document.getElementById(`edit_netpass_${id}`).value.trim(),
+        admin_url: document.getElementById(`edit_url_${id}`).value.trim(),
+        admin_username: document.getElementById(`edit_user_${id}`).value.trim(),
+        admin_password: document.getElementById(`edit_pass_${id}`).value.trim(),
+        notes: document.getElementById(`edit_notes_${id}`).value.trim()
+      };
+      editingId = null;
+      saveStorage();
+      renderTable();
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("Delete this record?")) return;
+      records = records.filter(r => r.id !== id);
+      if (editingId === id) editingId = null;
+      saveStorage();
+      renderTable();
+    }
+
+    document.getElementById("entryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nextId = records.length ? Math.max(...records.map(r => r.id)) + 1 : 1;
+      records.push({
+        id: nextId,
+        device_or_location: document.getElementById("device_or_location").value.trim(),
+        network_name: document.getElementById("network_name").value.trim(),
+        network_password: document.getElementById("network_password").value.trim(),
+        admin_url: document.getElementById("admin_url").value.trim(),
+        admin_username: document.getElementById("admin_username").value.trim(),
+        admin_password: document.getElementById("admin_password").value.trim(),
+        notes: document.getElementById("notes").value.trim()
+      });
+      e.target.reset();
+      saveStorage();
+      renderTable();
+    });
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const headers = ["id", "device_or_location", "network_name", "network_password", "admin_url", "admin_username", "admin_password", "notes"];
+      const escapeCSV = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const rows = [
+        headers.join(","),
+        ...records.map(r => headers.map(h => escapeCSV(r[h])).join(","))
+      ];
+      downloadFile("network_credentials.csv", rows.join("\n"), "text/csv;charset=utf-8;");
+    }
+
+    function exportSQL() {
+      const escapeSQL = (val) => val ? `'${String(val).replace(/'/g, "''")}'` : "NULL";
+      const lines = [
+        "CREATE TABLE IF NOT EXISTS network_credentials (id INTEGER PRIMARY KEY AUTOINCREMENT, device_or_location VARCHAR(150) NOT NULL, network_name VARCHAR(150), network_password VARCHAR(255), admin_url VARCHAR(150), admin_username VARCHAR(100), admin_password VARCHAR(255), notes TEXT);"
+      ];
+      records.forEach(r => {
+        lines.push(
+          `INSERT INTO network_credentials (device_or_location, network_name, network_password, admin_url, admin_username, admin_password, notes) VALUES (${escapeSQL(r.device_or_location)}, ${escapeSQL(r.network_name)}, ${escapeSQL(r.network_password)}, ${escapeSQL(r.admin_url)}, ${escapeSQL(r.admin_username)}, ${escapeSQL(r.admin_password)}, ${escapeSQL(r.notes)});`
+        );
+      });
+      downloadFile("network_credentials.sql", lines.join("\n"), "application/sql;charset=utf-8;");
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
